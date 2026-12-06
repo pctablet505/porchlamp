@@ -308,8 +308,15 @@ export function fetchRepoDetail(owner, name) {
 export function fetchProjectExtras(owner, name) {
   const file = `repos/${bucketOf(owner, name)}.json`;
   return answer(file, async () => {
-    const { answer: sentences = null, standings = null, similar = null } = await repoRecord(file, owner, name);
-    return { answer: sentences, standings, similar, recordFile: `data/${DATA_VERSION}/${file}` };
+    const {
+      answer: sentences = null,
+      standings = null,
+      similar = null,
+      starter_issues = null,
+      playbook = null,
+      snapshot_delta = null,
+    } = await repoRecord(file, owner, name);
+    return { answer: sentences, standings, similar, starter_issues, playbook, snapshot_delta, recordFile: `data/${DATA_VERSION}/${file}` };
   });
 }
 
@@ -352,7 +359,7 @@ export function fetchFirstPullRequests() {
 }
 
 /**
- * Empirical per-hub summaries and FAQ entries (hubs.json; returns null if absent so older test fixtures still work).
+ * Measured per-hub reply-time summaries (hubs.json; returns null if absent so older test fixtures still work).
  */
 export async function fetchHubs() {
   try {
@@ -360,6 +367,18 @@ export async function fetchHubs() {
   } catch (err) {
     if (err instanceof DataFileError && err.status === 404) return { ok: true, data: null };
     return answer("hubs.json", () => Promise.reject(err));
+  }
+}
+
+/**
+ * Open, unassigned newcomer issues for ranked repositories (issues.json; returns null if absent).
+ */
+export async function fetchIssues() {
+  try {
+    return { ok: true, data: await loadJson("issues.json") };
+  } catch (err) {
+    if (err instanceof DataFileError && err.status === 404) return { ok: true, data: null };
+    return answer("issues.json", () => Promise.reject(err));
   }
 }
 

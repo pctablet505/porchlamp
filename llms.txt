@@ -16,6 +16,7 @@
 - [The same report, frozen for citation (snapshot `2026-11-10`)](https://porchlamp.org/black-holes/2026-11-10/)
 - [CSV of the 4,044 ranked projects (CC BY 4.0)](https://porchlamp.org/black-holes/2026-11-10/porchlamp-2026-11-10-ranked.csv)
 - [First pull requests: who answers and how long it takes](https://porchlamp.org/first-pull-requests/)
+- [Good first issues on responsive projects](https://porchlamp.org/issues/)
 - [Methodology: every gate, pillar, lens, weight and parameter](https://porchlamp.org/methodology/)
 
 ## One page per ranked project (readable without JavaScript)
@@ -64,7 +65,10 @@ Each page lists the top 50 projects of its cut, with score and tier, and each na
 19. `envoyproxy/envoy` (C and C++) — Score `79.30` · Coverage `81%` · Tier `A (capped)` · `Sweet Spot`
 20. `keycloak/keycloak` (Java) — Score `79.11` · Coverage `81%` · Tier `A (capped)` · `Sweet Spot`
 
-## Data files
+## Data files and mirrors
+- [Latest snapshot pointer](https://porchlamp.org/data/latest.json)
+- [Compact repository index (JSON)](https://porchlamp.org/data/2026-11-10/repos-index.json)
+- [Starter issues index (JSON)](https://porchlamp.org/data/2026-11-10/issues.json)
 - [Snapshot provenance and hashes](https://porchlamp.org/data/2026-11-10/snapshot.json)
 - [Balanced leaderboard (JSON)](https://porchlamp.org/data/2026-11-10/leaderboard-balanced.json)
 - [First-timer leaderboard (JSON)](https://porchlamp.org/data/2026-11-10/leaderboard-first_timer.json)
@@ -74,5 +78,10 @@ Each page lists the top 50 projects of its cut, with score and tier, and each na
 - [Leverage and friction matrix (JSON)](https://porchlamp.org/data/2026-11-10/matrix.json)
 - [Methodology (JSON)](https://porchlamp.org/data/2026-11-10/methodology.json)
 - [Report (JSON)](https://porchlamp.org/data/2026-11-10/report.json)
+- [Zenodo dataset DOI (CC BY 4.0)](https://doi.org/10.5281/zenodo.24886456)
+- [Hugging Face dataset](https://huggingface.co/datasets/pctablet505/porchlamp-open-source-responsiveness)
+- [Kaggle dataset](https://www.kaggle.com/datasets/pctablet505/open-source-projects-ranked-by-pr-reply-rate)
+- [CLI and MCP server (`porchlamp-check`)](https://github.com/pctablet505/porchlamp-check)
+- [Curated repository list (`open-source-projects-to-contribute-to`)](https://github.com/pctablet505/open-source-projects-to-contribute-to)
 - [Atom feed](https://porchlamp.org/feed.xml)
 - [Sitemap index](https://porchlamp.org/sitemap.xml): [pages](https://porchlamp.org/sitemap-pages.xml) and [projects](https://porchlamp.org/sitemap-projects.xml)

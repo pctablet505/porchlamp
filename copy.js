@@ -648,6 +648,78 @@ export function liveCheckAnnouncement(outcome) {
   }
   return `Live check done: ${passed} of ${run.length} checks pass.`;
 }
+export const LIVE_REPLY_HEADING = "Recent pull request replies";
+export const LIVE_REPLY_BUTTON_LABEL = "Sample recent PR replies";
+export const LIVE_REPLY_LOADING_TEXT = "Reading recent pull request timelines\u2026";
+export const LIVE_REPLY_DISCLAIMER =
+  "Sample of recent outside pull requests from GitHub. This is not a Porchlamp score or a full 180-day measurement.";
+export const LIVE_REPLY_NO_REPLIES = "No human replies in sample";
+const LIVE_REPLY_TOO_RECENT = "None old enough (under 14 days)";
+export const LIVE_REPLY_FACT_LABELS = Object.freeze({
+  sampled: "Outside PRs read",
+  median: "Median first reply",
+  noReply14d: "No reply in 14 days",
+  status: "Outcomes",
+});
+export function liveReplyNoteText(count, available) {
+  const prNoun = count === 1 ? "outside pull request timeline" : "outside pull request timelines";
+  const reqNoun = count === 1 ? "request" : "requests";
+  const scope = available > count ? ` (newest ${count} of ${available} found)` : "";
+  return `Reads up to ${count} recent ${prNoun}${scope} directly from GitHub: ${count} of your 60 hourly ${reqNoun} (plus a free allowance check). Nothing is sent to Porchlamp.`;
+}
+function safeNonNegInt(value) {
+  return Number.isSafeInteger(value) && value >= 0 ? value : 0;
+}
+export function liveReplySampledValue(sampled, available, partial, failedCount = 0) {
+  const s = safeNonNegInt(sampled);
+  const a = Math.max(safeNonNegInt(available), s);
+  const f = safeNonNegInt(failedCount);
+  if (partial && f > 0) return `${s} of ${a} (allowance limit, ${f} failed)`;
+  if (partial) return `${s} of ${a} (allowance limit)`;
+  if (f > 0) return `${s} of ${a} (${f} failed)`;
+  if (a > s) return `${s} of ${a} recent`;
+  return String(s);
+}
+export function liveReplyNoReply14dValue(count, eligible, pct) {
+  const e = safeNonNegInt(eligible);
+  if (!e) return LIVE_REPLY_TOO_RECENT;
+  const c = Math.min(safeNonNegInt(count), e);
+  return `${c} of ${e} (${pct || "0%"})`;
+}
+export function liveReplyStatusValue(counts) {
+  const src = counts && typeof counts === "object" ? counts : {};
+  const merged = safeNonNegInt(src.merged);
+  const answered = safeNonNegInt(src.answered);
+  const silent = safeNonNegInt(src.silent);
+  const closed = safeNonNegInt(src.closed);
+  const withdrawn = safeNonNegInt(src.withdrawn);
+  const closedQuiet = safeNonNegInt(src.closedQuiet);
+  const parts = [];
+  if (merged > 0) parts.push(`${merged} merged`);
+  if (answered > 0) parts.push(`${answered} answered`);
+  if (silent > 0) parts.push(`${silent} waiting`);
+  if (closed > 0) parts.push(`${closed} closed`);
+  if (withdrawn > 0) parts.push(`${withdrawn} withdrawn`);
+  if (closedQuiet > 0) parts.push(`${closedQuiet} closed without reply`);
+  return parts.length ? parts.join(", ") : MISSING_VALUE;
+}
+export function liveReplyFootText(isoTime, requests, partial, failedCount = 0) {
+  const when = typeof isoTime === "string" && isoTime.length >= 16 ? `${isoTime.slice(0, 10)} ${isoTime.slice(11, 16)} UTC` : MISSING_VALUE;
+  const req = safeNonNegInt(requests);
+  const f = safeNonNegInt(failedCount);
+  const reqNoun = req === 1 ? "request" : "requests";
+  const parts = [`Sampled ${when}, spending ${req} of your hourly ${reqNoun} to api.github.com (plus a free allowance check).`];
+  if (partial) parts.push("Stopped early when your hourly GitHub allowance ran out.");
+  if (f > 0) parts.push(`${f} timeline ${f === 1 ? "request" : "requests"} could not be read.`);
+  return parts.join(" ");
+}
+export function liveReplyAnnouncement(outcome) {
+  if (!outcome || !outcome.ok) return liveErrorText(outcome && outcome.error);
+  const r = outcome.result && typeof outcome.result === "object" ? outcome.result : null;
+  if (!r) return liveErrorText({ kind: "http" });
+  const sampled = safeNonNegInt(r.sampled);
+  return `Live reply sample done: read ${sampled} outside pull ${sampled === 1 ? "request" : "requests"}.`;
+}
 export function drawerErrorText(endpoint, status, detail) {
   const base = `Could not load evidence from ${endpoint} (status ${status}).`;
   return detail ? `${base} ${appendSentence(detail)}` : base;
@@ -1131,6 +1203,8 @@ export const HOME_BROWSE_RANKING_LABEL = "The whole ranking, {page_size} project
 export const HOME_BROWSE_FIRST_TIMERS_LABEL = "First-time contributors by ecosystem:";
 export const HOME_BROWSE_FASTEST_LABEL = "Fastest first reply:";
 export const HOME_BROWSE_FASTEST_ALL = "All projects";
+export const HOME_BROWSE_ISSUES_LABEL = "Good first issues:";
+export const HOME_BROWSE_ISSUES_LINK = "Open newcomer issues on responsive projects";
 
 // --- The lists of the leaderboard at their own addresses (routes.js presets; views/leaderboard.js `listHead`) -------
 // No digit in any of these: every number fills a slot, a hook of id `list.<slot>` (tests/unit.test.mjs checks).
@@ -1171,15 +1245,16 @@ export const COLUMN_FIRST_REPLY = "First reply (median)";
 export const COLUMN_NO_REPLY = "No reply in {deadline_days} days";
 /** A median's sample: the first-reply cell's title, and a second line of it on the fastest-reply lists. */
 export const REPLY_SAMPLE_TEXT = "{n} pull requests";
-/** Digit-free templates for curated hub empirical summaries (HC-006; filled from hubs.json). */
-export const HUB_FINDINGS_LABEL = "Empirical summary and common questions";
+/** Digit-free templates for curated hub reply-time summaries (filled from hubs.json). */
+export const HUB_FINDINGS_LABEL = "Measured reply times";
 export const HUB_FINDINGS_ECOSYSTEM_SPEED =
-  "Across {measured_reply} measured {ecosystem} repositories, the median first human reply takes {median_reply} and {fast_share}% respond within a day.";
+  "Measured {ecosystem} projects ({measured_reply}): {median_reply} median first reply, {fast_share}% within a day.";
 export const HUB_FINDINGS_LIST_SPEED =
-  "Across {measured_reply} measured repositories on this list, the median first human reply takes {median_reply} and {fast_share}% respond within a day.";
-export const HUB_FINDINGS_SILENCE = "Typical {deadline_days}-day unanswered share across measured repositories: {median_no_reply}%.";
-export const HUB_FINDINGS_LEADERS = "Top ranked: {top_repo} ({top_reply}); fastest measured reply: {fastest_repo} ({fastest_reply}).";
-export const HUB_QA_HEADING = "Common questions";
+  "Measured projects here ({measured_reply}): {median_reply} median first reply, {fast_share}% within a day.";
+export const HUB_FINDINGS_SILENCE = "Typical {deadline_days}-day no-reply share: {median_no_reply}%.";
+export const HUB_FINDINGS_LEADERS = "Top ranked: {top_repo} ({top_reply}). Fastest measured reply: {fastest_repo} ({fastest_reply}).";
+export const HUB_FINDINGS_SINGLE_LEADER = "Top ranked and fastest measured reply: {top_repo} ({top_reply}).";
+export const HUB_FINDINGS_FASTEST_LEADER = "Fastest measured reply: {fastest_repo} ({fastest_reply}).";
 
 // --- The not-ranked projects by reason, one list each at its own address (routes.js "notranked-*"; views/notranked.js)
 // No digit and no typed count in any of these: every number fills a slot. Keyed by the bare reason code a row carries.
@@ -1366,7 +1441,7 @@ export function maintainerBadgeMarkdown(row, baseUrl = "") {
   return `[![${spec.alt}](${base}${spec.file})](${target} "${spec.alt}")`;
 }
 
-export const SHIELDS_BADGE_HEADING = "Live Shields.io endpoint (updates every snapshot)";
+export const SHIELDS_BADGE_HEADING = "Live badge (Shields.io)";
 export const SHIELDS_BADGE_COPY_LABEL = "Copy live Markdown";
 
 /** Shields.io dynamic endpoint badge Markdown pointing at the repository's static ``/badge/<owner>/<name>.json``. */
@@ -1699,3 +1774,62 @@ export const LOOKUP_NOT_ASKED_LINK = "more answers";
 export const LOOKUP_ASKING_HREF = "/first-pull-requests/#asking";
 export const LOOKUP_PROJECT_TYPICAL = "This project's typical first reply: {time}. {link}";
 export const LOOKUP_PROJECT_LINK = "{repo} on Porchlamp";
+
+// --- Good first issues finder (/issues/, views/issues.js) and project starter issues ---
+export const ISSUES_H1 = "Good first issues on responsive projects";
+export const ISSUES_LEDE = "Open, unassigned newcomer issues from ranked projects that answer outside pull requests.";
+export const ISSUES_FILTER_LABEL = "Filter starter issues";
+export const ISSUES_SEARCH_LABEL = "Search project or label";
+export const ISSUES_SEARCH_PLACEHOLDER = "Search owner/repo or label…";
+export const ISSUES_SORT_LABEL = "Order by";
+export const ISSUES_SORT_RANK = "Porchlamp rank";
+export const ISSUES_SORT_REPLY = "Fastest reply";
+export const ISSUES_EMPTY = "No starter issues match the current filter.";
+export const ISSUES_NONE_IN_SNAPSHOT = "No open newcomer issues are exported in this snapshot.";
+export const ISSUES_SUMMARY = "{repos} ranked projects with {issues} open, unassigned newcomer issues.";
+export const ISSUES_STATUS_COUNT_ONE = "1 matching project.";
+export const ISSUES_STATUS_COUNT = "{count} matching projects.";
+export const ISSUES_SHOWING = "Showing {shown} of {total} matching projects.";
+export const ISSUES_UPDATED_LABEL = "updated";
+export const ISSUES_OPEN_COUNT = "{count} open";
+export const ISSUES_MORE_ON_GITHUB = "All open newcomer issues on GitHub ↗";
+export const ISSUES_PROJECT_LINK = "Porchlamp record";
+export const ISSUES_REPLY_BADGE = "{time} median reply";
+export const ISSUES_RANK_BADGE = "Rank #{rank}";
+export const PROJECT_STARTER_ISSUES_HEADING = "Open starter issues";
+export const PROJECT_STARTER_ISSUES_INTRO = "{count} open, unassigned issues marked for newcomers when this snapshot was measured.";
+export const PROJECT_STARTER_ISSUES_FINDER_LINK = "Browse starter issues across all ranked projects →";
+
+// --- Maintainer playbook & snapshot deltas (views/project.js) ---
+export const PLAYBOOK_HEADING = "How maintainers could raise this score";
+export const PLAYBOOK_INTRO = "Single-metric projections under Porchlamp's balanced weights, holding every other measured metric constant.";
+export const PLAYBOOK_ACTION_LABELS = Object.freeze({
+  ttfhr_hours: "Reply to outside pull requests within 12 hours",
+  gr14_ghost_rate: "Leave 5% or fewer outside pull requests without a human reply for 14 days",
+  dr90_decision_rate: "Merge or close at least 80% of outside pull requests within 90 days",
+  mr_first_rate: "Merge at least 80% of first-time outside pull requests",
+  newcomer_issue_supply: "Keep at least 10 open, unassigned newcomer issues active",
+  promotion_ladder_documented: "Document how contributors earn maintainer access in GOVERNANCE.md or CONTRIBUTING.md",
+  promotion_ladder_verified: "Grant merge or review permissions to an outside contributor who previously landed pull requests",
+  ai_posture: "Document an AI contribution policy in CONTRIBUTING.md",
+  legal_ip: "Adopt a Developer Certificate of Origin (DCO) instead of a CLA",
+  elephant_factor: "Spread commit ownership across at least 4 distinct organizations",
+  pipeline_defenses: "Harden CI checks, branch protection, and release security practices",
+  substantive_review_rate: "Leave substantive human review comments on at least 80% of outside pull requests",
+  dx: "Speed up CI feedback and document local development setup clearly",
+});
+export const PLAYBOOK_GAIN_LINE = "+{gain} points (to {score})";
+export const PLAYBOOK_TIER_UPGRADE = ", reaching Tier {tier}";
+export const PLAYBOOK_CEILING_NOTE = "Evidence coverage caps this project at Tier {ceiling} until more parameters are measured.";
+
+export const DELTA_HEADING = "Change since {date}";
+export const DELTA_RANK_LABEL = "Rank";
+export const DELTA_SCORE_LABEL = "Score";
+export const DELTA_REPLY_LABEL = "Median first reply";
+export const DELTA_RANK_UP = "Up {delta} (was #{prev})";
+export const DELTA_RANK_DOWN = "Down {delta} (was #{prev})";
+export const DELTA_RANK_SAME = "Unchanged (#{prev})";
+export const DELTA_SCORE_VALUE = "{delta} points (was {prev})";
+export const DELTA_REPLY_FASTER = "{time} faster";
+export const DELTA_REPLY_SLOWER = "{time} slower";
+export const DELTA_REPLY_SAME = "Unchanged";

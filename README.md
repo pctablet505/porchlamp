@@ -10,8 +10,6 @@ request, not by how many stars the project has.
 
 **Open the ranking: https://porchlamp.org/**
 
-**Read the report, with charts and the method: https://porchlamp.org/black-holes/**
-
 ## Stars don't review pull requests
 
 Measured on the 2026-11-10 snapshot of 11,000 projects:
@@ -50,6 +48,13 @@ server.
 - **Persona Visible Counts:** `balanced: 4,044` · `first_timer: 1,904` · `career_capital: 872` · `senior_systems: 986` · `ai_assisted: 4,002`
 - **Verification Hashes:** `constants_hash: 44b11850f0a2…` · `manifest_root: 3a071aa3e96a…` · `canonical_dump_hash: 44959749335b…`
 
+## Reports, tools and mirrors
+
+- Reports and methodology: [First pull requests](https://porchlamp.org/first-pull-requests/) · [Black holes & CSV](https://porchlamp.org/black-holes/) · [Methodology](https://porchlamp.org/methodology/)
+- CLI & MCP server (`npx porchlamp`): [pctablet505/porchlamp-check](https://github.com/pctablet505/porchlamp-check)
+- Curated contributor list: [pctablet505/open-source-projects-to-contribute-to](https://github.com/pctablet505/open-source-projects-to-contribute-to)
+- Dataset mirrors: [Zenodo DOI](https://doi.org/10.5281/zenodo.24886456) · [Hugging Face](https://huggingface.co/datasets/pctablet505/porchlamp-open-source-responsiveness) · [Kaggle](https://www.kaggle.com/datasets/pctablet505/open-source-projects-ranked-by-pr-reply-rate)
+
 ## Help improve it
 
 Porchlamp is open source, and every issue and pull request gets a reply from a
@@ -65,4 +70,4 @@ person within 14 days.
 
 ## License and citation
 
-The data under `data/` and the text of this site are licensed under [CC BY 4.0](LICENSE): reuse them freely, with credit to "Porchlamp rankings" and a link to https://porchlamp.org/. To cite the dataset, use GitHub's "Cite this repository" button, which reads `CITATION.cff`. To cite a finding, link the report frozen for this snapshot: https://porchlamp.org/black-holes/2026-11-10/ . The code in this repository is not covered by this license. The engine that collects the data is open source under the Apache License 2.0: https://github.com/pctablet505/porchlamp-engine .
+The data under `data/` and the text of this site are licensed under [CC BY 4.0](LICENSE): reuse them freely, with credit to "Porchlamp rankings" and a link to https://porchlamp.org/ (or Zenodo Concept DOI https://doi.org/10.5281/zenodo.24886456). To cite the dataset, use GitHub's "Cite this repository" button, which reads `CITATION.cff`. To cite a finding, link the report frozen for this snapshot: https://porchlamp.org/black-holes/2026-11-10/ . The code in this repository is not covered by this license. The engine that collects the data is open source under the Apache License 2.0: https://github.com/pctablet505/porchlamp-engine .

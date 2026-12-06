@@ -10,6 +10,10 @@ version: "2026-11-10"
 date-released: 2026-11-10
 url: "https://porchlamp.org/"
 repository: "https://github.com/pctablet505/porchlamp"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24886456
+    description: "Zenodo Concept DOI (resolves to the latest snapshot archive)"
 license: CC-BY-4.0
 abstract: "A six-month snapshot of 1,726,942 pull requests from 268,211 outside contributors to 11,000 GitHub projects. Each project is ranked by what happens to a stranger's pull request: whether a human replies, reviews or merges it, and how soon."
 keywords:

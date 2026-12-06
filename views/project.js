@@ -27,7 +27,7 @@ import { renderCoverageBadge, renderQuadrant, renderTierCell } from "../componen
 import { PILLAR_ORDER } from "../components/table.js";
 import { escapeHtml as e } from "../escape.js";
 import { fill, hook } from "../components/fill.js";
-import { projectPath } from "../routes.js";
+import { projectPath, routePath } from "../routes.js";
 
 // ---- formatting: JavaScript formats, the Python verifier recomputes every hook and compares ----
 
@@ -43,12 +43,31 @@ function plain(template, values) {
 }
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})/;
+const ISO_DATE_EXACT = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function isValidCalendarYmd(year, month, day) {
+  if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+  const dt = new Date(Date.UTC(year, month - 1, day));
+  return dt.getUTCFullYear() === year && dt.getUTCMonth() === month - 1 && dt.getUTCDate() === day;
+}
+
+function isValidIsoDate(value) {
+  if (typeof value !== "string") return false;
+  const match = ISO_DATE_EXACT.exec(value);
+  if (!match) return false;
+  return isValidCalendarYmd(Number(match[1]), Number(match[2]), Number(match[3]));
+}
 
 /** "17 April 2026" from an ISO date or timestamp (project_pages.long_date); text that is no date is returned as is. */
 export function longDate(iso) {
   const day = ISO_DAY.exec(String(iso));
   if (!day) return String(iso);
-  return `${Number(day[3])} ${copy.MONTHS[Number(day[2]) - 1]} ${Number(day[1])}`;
+  const year = Number(day[1]);
+  const monthNum = Number(day[2]);
+  const dayNum = Number(day[3]);
+  const month = copy.MONTHS[monthNum - 1];
+  if (!month || !isValidCalendarYmd(year, monthNum, dayNum)) return String(iso);
+  return `${dayNum} ${month} ${year}`;
 }
 
 /** "17 April to 14 October 2026"; both years when they differ (project_pages.window_text). */
@@ -618,6 +637,176 @@ function integrityBlock(rec, mode, opts, ranked) {
   );
 }
 
+/** Direct GitHub issues search URL for a repository's open, unassigned newcomer issues. */
+export function githubNewcomerIssuesUrl(owner, name, labelsMatched = []) {
+  const base = `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/issues`;
+  let first = "";
+  if (Array.isArray(labelsMatched)) {
+    for (const raw of labelsMatched) {
+      if (typeof raw !== "string") continue;
+      const cleaned = raw.replace(/["\r\n]/g, "").trim();
+      if (cleaned) {
+        first = cleaned;
+        break;
+      }
+    }
+  }
+  if (!first) return `${base}?q=${encodeURIComponent("is:issue is:open no:assignee")}`;
+  const query = `is:issue is:open no:assignee label:"${first}"`;
+  return `${base}?q=${encodeURIComponent(query)}`;
+}
+
+function starterIssuesBlock(rec, mode) {
+  const si = rec.starter_issues;
+  if (!si || !Array.isArray(si.issues) || si.issues.length === 0) return "";
+  const validIssues = si.issues.filter((it) => it && Number.isInteger(it.number) && it.number > 0);
+  if (validIssues.length === 0) return "";
+  const d = rec.detail;
+  const tag = headings(mode).section;
+  const items = validIssues
+    .map((issue, i) => {
+      const num = issue.number;
+      const href = `https://github.com/${encodeURIComponent(d.owner)}/${encodeURIComponent(d.name)}/issues/${num}`;
+      const labels = (Array.isArray(issue.labels) ? issue.labels : [])
+        .filter((lb) => typeof lb === "string" && lb.trim())
+        .map((lb) => `<span class="issue-label">${e(lb.trim())}</span>`)
+        .join(" ");
+      const updated = typeof issue.updated_at === "string" && issue.updated_at
+        ? ` <span class="issue-updated">${e(copy.ISSUES_UPDATED_LABEL)} ${e(longDate(issue.updated_at))}</span>`
+        : "";
+      return (
+        `<li class="starter-issue-item">` +
+        `<a class="issue-number-link" href="${e(href)}" target="_blank" rel="noopener noreferrer">#${hook(`starter_issues.issues.${i}.number`, String(num))}</a>` +
+        (labels ? ` ${labels}` : "") +
+        updated +
+        `</li>`
+      );
+    })
+    .join("");
+  const openCount = Number.isInteger(si.open_count) && si.open_count > 0 ? si.open_count : validIssues.length;
+  const allHref = githubNewcomerIssuesUrl(d.owner, d.name, si.labels_matched);
+  return (
+    `<section class="project-card" id="starter-issues" aria-labelledby="starter-issues-h">` +
+    `<${tag} class="project-h2" id="starter-issues-h">${e(copy.PROJECT_STARTER_ISSUES_HEADING)}</${tag}>` +
+    `<p class="project-note">${fill(copy.PROJECT_STARTER_ISSUES_INTRO, { count: hook("starter_issues.open_count", fmtInt(openCount)) })}</p>` +
+    `<ul class="starter-issues-list">${items}</ul>` +
+    `<p class="project-note"><a href="${e(allHref)}" target="_blank" rel="noopener noreferrer">${e(copy.ISSUES_MORE_ON_GITHUB)}</a> · <a href="${e(routePath("issues"))}">${e(copy.PROJECT_STARTER_ISSUES_FINDER_LINK)}</a></p>` +
+    `</section>`
+  );
+}
+
+function signedFixed2(value) {
+  const abs = Math.abs(value).toFixed(2);
+  if (abs === "0.00") return "0.00";
+  return value > 0 ? `+${abs}` : `-${abs}`;
+}
+
+function deltaBlock(rec, mode) {
+  const d = rec.snapshot_delta;
+  if (!d || typeof d !== "object") return "";
+  if (!isValidIsoDate(d.previous_snapshot_id)) return "";
+  if (!Number.isSafeInteger(d.previous_rank) || d.previous_rank <= 0) return "";
+  if (!Number.isSafeInteger(d.rank_delta)) return "";
+  if (typeof d.score_delta !== "number" || !Number.isFinite(d.score_delta) || Math.abs(d.score_delta) > 100) return "";
+  if (typeof d.previous_score !== "number" || !Number.isFinite(d.previous_score) || d.previous_score < 0 || d.previous_score > 100) return "";
+  const tag = headings(mode).section;
+  const rankVal =
+    d.rank_delta > 0
+      ? fill(copy.DELTA_RANK_UP, {
+          delta: hook("delta.rank_delta", fmtInt(d.rank_delta)),
+          prev: hook("delta.previous_rank", fmtInt(d.previous_rank)),
+        })
+      : d.rank_delta < 0
+        ? fill(copy.DELTA_RANK_DOWN, {
+            delta: hook("delta.rank_delta", fmtInt(Math.abs(d.rank_delta))),
+            prev: hook("delta.previous_rank", fmtInt(d.previous_rank)),
+          })
+        : fill(copy.DELTA_RANK_SAME, {
+            prev: hook("delta.previous_rank", fmtInt(d.previous_rank)),
+          });
+  const scoreVal = fill(copy.DELTA_SCORE_VALUE, {
+    delta: hook("delta.score_delta", signedFixed2(d.score_delta)),
+    prev: hook("delta.previous_score", Math.abs(d.previous_score).toFixed(2)),
+  });
+  const items = [
+    `<div class="delta-fact"><dt>${e(copy.DELTA_RANK_LABEL)}</dt><dd>${rankVal}</dd></div>`,
+    `<div class="delta-fact"><dt>${e(copy.DELTA_SCORE_LABEL)}</dt><dd>${scoreVal}</dd></div>`,
+  ];
+  if (
+    typeof d.reply_hours_delta === "number" &&
+    Number.isFinite(d.reply_hours_delta) &&
+    Math.abs(d.reply_hours_delta) < 1e12
+  ) {
+    let replyVal;
+    if (d.reply_hours_delta === 0) {
+      replyVal = e(copy.DELTA_REPLY_SAME);
+    } else {
+      const mag = hook("delta.reply_hours_delta", replyTimeShort(Math.abs(d.reply_hours_delta)));
+      replyVal = fill(d.reply_hours_delta < 0 ? copy.DELTA_REPLY_FASTER : copy.DELTA_REPLY_SLOWER, { time: mag });
+    }
+    items.push(`<div class="delta-fact"><dt>${e(copy.DELTA_REPLY_LABEL)}</dt><dd>${replyVal}</dd></div>`);
+  }
+  return (
+    `<section class="project-card" id="changes" aria-labelledby="changes-h">` +
+    `<${tag} class="project-h2" id="changes-h">${fill(copy.DELTA_HEADING, { date: hook("delta.previous_snapshot_date", longDate(d.previous_snapshot_id)) })}</${tag}>` +
+    `<dl class="delta-facts">${items.join("")}</dl>` +
+    `</section>`
+  );
+}
+
+function playbookBlock(rec, mode) {
+  const pb = rec.playbook;
+  if (!pb || typeof pb !== "object" || !Array.isArray(pb.actions)) return "";
+  const validActions = pb.actions.filter(
+    (a) =>
+      a &&
+      typeof a === "object" &&
+      typeof a.action_key === "string" &&
+      Object.prototype.hasOwnProperty.call(copy.PLAYBOOK_ACTION_LABELS, a.action_key) &&
+      typeof a.gain_points === "number" &&
+      Number.isFinite(a.gain_points) &&
+      a.gain_points > 0 &&
+      a.gain_points <= 100 &&
+      typeof a.projected_score === "number" &&
+      Number.isFinite(a.projected_score) &&
+      a.projected_score >= 0 &&
+      a.projected_score <= 100,
+  );
+  if (validActions.length === 0) return "";
+  const tag = headings(mode).section;
+  const items = validActions
+    .map((a, i) => {
+      const label = copy.PLAYBOOK_ACTION_LABELS[a.action_key];
+      const gainText = fill(copy.PLAYBOOK_GAIN_LINE, {
+        gain: hook(`playbook.actions.${i}.gain_points`, a.gain_points.toFixed(2)),
+        score: hook(`playbook.actions.${i}.projected_score`, Math.abs(a.projected_score).toFixed(2)),
+      });
+      const tierText =
+        typeof a.projected_tier === "string" && a.projected_tier.trim()
+          ? fill(copy.PLAYBOOK_TIER_UPGRADE, { tier: hook(`playbook.actions.${i}.projected_tier`, a.projected_tier.trim()) })
+          : "";
+      return (
+        `<li class="playbook-item">` +
+        `<span class="playbook-action">${e(label)}</span> ` +
+        `<span class="playbook-gain">${gainText}${tierText}</span>` +
+        `</li>`
+      );
+    })
+    .join("");
+  const ceilingNote =
+    typeof pb.tier_ceiling === "string" && pb.tier_ceiling.trim()
+      ? `<p class="project-note">${fill(copy.PLAYBOOK_CEILING_NOTE, { ceiling: hook("playbook.tier_ceiling", pb.tier_ceiling.trim()) })}</p>`
+      : "";
+  return (
+    `<section class="project-card" id="playbook" aria-labelledby="playbook-h">` +
+    `<${tag} class="project-h2" id="playbook-h">${e(copy.PLAYBOOK_HEADING)}</${tag}>` +
+    `<p class="project-note">${e(copy.PLAYBOOK_INTRO)}</p>` +
+    `<ol class="playbook-list">${items}</ol>` +
+    ceilingNote +
+    `</section>`
+  );
+}
+
 function similarBlock(rec, mode) {
   if (!rec.similar) return "";
   const tag = headings(mode).section;
@@ -649,11 +838,15 @@ export function renderProject(rec, opts = {}) {
   const badge = !ranked && opts.badgeHtml ? `<section class="project-card">${opts.badgeHtml}</section>` : "";
   const body =
     headBlock(rec, mode, opts, ranked) +
-    (ranked ? `<div class="project-card key-facts-card">${keyFactsBlock(rec)}</div>` + compositeBlock(rec, mode, opts) : bannerBlock(rec, kind, opts) + badge) +
+    (ranked
+      ? `<div class="project-card key-facts-card">${keyFactsBlock(rec)}</div>` + compositeBlock(rec, mode, opts) + deltaBlock(rec, mode)
+      : bannerBlock(rec, kind, opts) + badge) +
     blackHoleBlock(rec, mode) +
     pillarsBlock(rec, mode) +
     parametersBlock(rec, mode, opts) +
     `<div class="project-pair">${personaBlock(rec, mode)}${integrityBlock(rec, mode, opts, ranked)}</div>` +
+    starterIssuesBlock(rec, mode) +
+    (ranked ? playbookBlock(rec, mode) : "") +
     similarBlock(rec, mode);
   return `<div class="project-view is-${mode}">${body}</div>`;
 }

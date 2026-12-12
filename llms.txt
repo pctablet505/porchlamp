@@ -2,26 +2,26 @@
 
 > A porch lamp left on tells a visitor they are expected. Porchlamp measures 11,000 open-source projects by what happens to a stranger's pull request, not by how many stars the project has. Every score traces back to recorded GitHub responses and SHA-256 content hashes (by Rahul Kumar, `pctablet505`).
 
-## Findings (snapshot `2026-11-10`)
-- **More than 1 in 8.** In Porchlamp's 2026-11-10 snapshot, 562 of 4,396 active open-source projects (12.8%) left most outside pull requests with no human reply, review, merge or close within 14 days or since.
-- **More stars, more silence.** The share rises with stars: 10% of projects with 1,000 to 10,000 stars, 16% at 10,000 to 50,000, and 16% at 50,000 or more.
-- **Fame is no guarantee.** 17 of the 100 most-starred projects are black holes, and only 10 of them reach Porchlamp's top 100.
-- **Stars barely predict an answer.** Across 4,044 ranked projects, the rank correlation between stars and the Porchlamp score is 0.06.
-- **Most of those pull requests waited.** Inside the black-hole projects, 43,523 of 54,344 counted outside pull requests got no human reply within 14 days.
-- We followed 1,726,942 pull requests from 268,211 outside contributors to 11,000 GitHub projects, from 27 April to 24 October 2026.
-- 4,044 projects are ranked under the balanced lens; 5,114 are gated and 1,842 unrated, each listed with its reason under [Not ranked](https://porchlamp.org/not-ranked/).
+## Findings (snapshot `2026-12-12`)
+- **More than 1 in 8.** In Porchlamp's 2026-12-12 snapshot, 622 of 4,553 active open-source projects (13.7%) left most outside pull requests with no human reply, review, merge or close within 14 days or since.
+- **More stars, more silence.** The share rises with stars: 11% of projects with 1,000 to 10,000 stars, 16% at 10,000 to 50,000, and 17% at 50,000 or more.
+- **Fame is no guarantee.** 18 of the 100 most-starred projects are black holes, and only 3 of them reach Porchlamp's top 100.
+- **Stars barely predict an answer.** Across 4,080 ranked projects, the rank correlation between stars and the Porchlamp score is 0.10.
+- **Most of those pull requests waited.** Inside the black-hole projects, 47,181 of 57,856 counted outside pull requests got no human reply within 14 days.
+- We followed 1,981,279 pull requests from 276,840 outside contributors to 11,000 GitHub projects, from 6 June to 3 December 2026.
+- 4,080 projects are ranked under the balanced lens; 5,165 are gated and 1,755 unrated, each listed with its reason under [Not ranked](https://porchlamp.org/not-ranked/).
 
 ## Static pages (readable without JavaScript)
 - [Stars don't review pull requests: the state of open-source black holes (latest snapshot)](https://porchlamp.org/black-holes/)
-- [The same report, frozen for citation (snapshot `2026-11-10`)](https://porchlamp.org/black-holes/2026-11-10/)
-- [CSV of the 4,044 ranked projects (CC BY 4.0)](https://porchlamp.org/black-holes/2026-11-10/porchlamp-2026-11-10-ranked.csv)
+- [The same report, frozen for citation (snapshot `2026-12-12`)](https://porchlamp.org/black-holes/2026-12-12/)
+- [CSV of the 4,080 ranked projects (CC BY 4.0)](https://porchlamp.org/black-holes/2026-12-12/porchlamp-2026-12-12-ranked.csv)
 - [First pull requests: who answers and how long it takes](https://porchlamp.org/first-pull-requests/)
 - [Good first issues on responsive projects](https://porchlamp.org/issues/)
 - [Methodology: every gate, pillar, lens, weight and parameter](https://porchlamp.org/methodology/)
 
 ## One page per ranked project (readable without JavaScript)
 To check a project, open https://porchlamp.org/projects/<owner>/<name>/ (lower case).
-Each page opens with the project's median time to a first human reply to an outside pull request, the share that got no reply within 14 days, and its rank overall and for first-time contributors. Example: [ant-design/ant-design](https://porchlamp.org/projects/ant-design/ant-design/)
+Each page opens with the project's median time to a first human reply to an outside pull request, the share that got no reply within 14 days, and its rank overall and for first-time contributors. Example: [rust-lang/rust](https://porchlamp.org/projects/rust-lang/rust/)
 
 ## Ecosystem and lens pages (readable without JavaScript)
 Each page lists the top 50 projects of its cut, with score and tier, and each name opens that project's page.
@@ -43,41 +43,41 @@ Each page lists the top 50 projects of its cut, with score and tier, and each na
 4. **Rigor (15%):** Pipeline Defenses, AI Policy Posture, Substantive Review Rate.
 5. **Accessibility (15%):** Newcomer Issue Supply, Newcomer Conversion, Newcomer Return Rate, Developer Experience.
 
-## Top 20 ranked projects (balanced lens, snapshot `2026-11-10`)
-1. `ant-design/ant-design` (JavaScript) — Score `84.42` · Coverage `81%` · Tier `A (capped)` · `Sweet Spot`
-2. `kornia/kornia` (Python) — Score `83.91` · Coverage `81%` · Tier `A (capped)` · `Sweet Spot`
-3. `rust-lang/rust` (Rust) — Score `83.36` · Coverage `81%` · Tier `A (capped)` · `Sweet Spot`
-4. `servo/rust-smallvec` (Rust) — Score `83.01` · Coverage `94%` · Tier `S` · `Sweet Spot`
-5. `ggml-org/llama.cpp` (C and C++) — Score `82.94` · Coverage `81%` · Tier `A (capped)` · `Sweet Spot`
-6. `meshery/meshery` (JavaScript) — Score `82.76` · Coverage `65%` · Tier `B (capped)` · `Sweet Spot`
-7. `CherryHQ/cherry-studio` (JavaScript) — Score `82.52` · Coverage `65%` · Tier `B (capped)` · `Sweet Spot`
-8. `WordPress/gutenberg` (JavaScript) — Score `82.43` · Coverage `81%` · Tier `A (capped)` · `Sweet Spot`
-9. `storybookjs/storybook` (JavaScript) — Score `81.40` · Coverage `81%` · Tier `A (capped)` · `Sweet Spot`
-10. `apache/arrow-rs` (Rust) — Score `81.26` · Coverage `81%` · Tier `A (capped)` · `Sweet Spot`
-11. `quarkusio/quarkus` (Java) — Score `81.18` · Coverage `81%` · Tier `A (capped)` · `Sweet Spot`
-12. `matplotlib/matplotlib` (Python) — Score `80.74` · Coverage `81%` · Tier `A (capped)` · `Sweet Spot`
-13. `apache/datafusion` (Rust) — Score `80.57` · Coverage `81%` · Tier `A (capped)` · `Sweet Spot`
-14. `organicmaps/organicmaps` (C and C++) — Score `80.54` · Coverage `81%` · Tier `A (capped)` · `Sweet Spot`
-15. `kedacore/keda` (Go) — Score `80.20` · Coverage `88%` · Tier `A (capped)` · `Sweet Spot`
-16. `scikit-learn/scikit-learn` (Python) — Score `80.08` · Coverage `81%` · Tier `A (capped)` · `Sweet Spot`
-17. `freeCodeCamp/freeCodeCamp` (JavaScript) — Score `79.88` · Coverage `84%` · Tier `A (capped)` · `Sweet Spot`
-18. `redis/node-redis` (JavaScript) — Score `79.33` · Coverage `100%` · Tier `A` · `Sweet Spot`
-19. `envoyproxy/envoy` (C and C++) — Score `79.30` · Coverage `81%` · Tier `A (capped)` · `Sweet Spot`
-20. `keycloak/keycloak` (Java) — Score `79.11` · Coverage `81%` · Tier `A (capped)` · `Sweet Spot`
+## Top 20 ranked projects (balanced lens, snapshot `2026-12-12`)
+1. `rust-lang/rust` (Rust) — Score `84.38` · Coverage `100%` · Tier `S` · `Sweet Spot`
+2. `meshery/meshery` (JavaScript) — Score `84.25` · Coverage `84%` · Tier `A (capped)` · `Sweet Spot`
+3. `quarkusio/quarkus` (Java) — Score `83.19` · Coverage `100%` · Tier `S` · `Sweet Spot`
+4. `uutils/coreutils` (Rust) — Score `82.90` · Coverage `100%` · Tier `S` · `Sweet Spot`
+5. `apache/datafusion` (Rust) — Score `82.23` · Coverage `100%` · Tier `S` · `Sweet Spot`
+6. `rust-lang/rust-analyzer` (Rust) — Score `81.90` · Coverage `100%` · Tier `S` · `Sweet Spot`
+7. `organicmaps/organicmaps` (C and C++) — Score `81.75` · Coverage `100%` · Tier `S` · `Sweet Spot`
+8. `kedacore/keda` (Go) — Score `81.63` · Coverage `100%` · Tier `S` · `Sweet Spot`
+9. `ggml-org/llama.cpp` (C and C++) — Score `81.38` · Coverage `100%` · Tier `S` · `Sweet Spot`
+10. `ant-design/ant-design` (JavaScript) — Score `81.31` · Coverage `100%` · Tier `S` · `Sweet Spot`
+11. `apache/arrow-rs` (Rust) — Score `81.30` · Coverage `100%` · Tier `S` · `Sweet Spot`
+12. `bytecodealliance/wasmtime` (Rust) — Score `81.05` · Coverage `100%` · Tier `S` · `Sweet Spot`
+13. `open-telemetry/opentelemetry-collector-contrib` (Go) — Score `80.55` · Coverage `100%` · Tier `S` · `Sweet Spot`
+14. `moby/moby` (Go) — Score `80.48` · Coverage `100%` · Tier `S` · `Sweet Spot`
+15. `ray-project/ray` (Python) — Score `80.44` · Coverage `100%` · Tier `S` · `Sweet Spot`
+16. `keycloak/keycloak` (Java) — Score `79.91` · Coverage `100%` · Tier `A` · `Sweet Spot`
+17. `BabylonJS/Babylon.js` (JavaScript) — Score `79.88` · Coverage `100%` · Tier `A` · `Sweet Spot`
+18. `redis/redis-py` (Python) — Score `79.79` · Coverage `100%` · Tier `A` · `Sweet Spot`
+19. `kubernetes-sigs/cluster-api` (Go) — Score `79.74` · Coverage `100%` · Tier `A` · `Sweet Spot`
+20. `kube-rs/kube` (Rust) — Score `79.73` · Coverage `100%` · Tier `A` · `Sweet Spot`
 
 ## Data files and mirrors
 - [Latest snapshot pointer](https://porchlamp.org/data/latest.json)
-- [Compact repository index (JSON)](https://porchlamp.org/data/2026-11-10/repos-index.json)
-- [Starter issues index (JSON)](https://porchlamp.org/data/2026-11-10/issues.json)
-- [Snapshot provenance and hashes](https://porchlamp.org/data/2026-11-10/snapshot.json)
-- [Balanced leaderboard (JSON)](https://porchlamp.org/data/2026-11-10/leaderboard-balanced.json)
-- [First-timer leaderboard (JSON)](https://porchlamp.org/data/2026-11-10/leaderboard-first_timer.json)
-- [Career capital leaderboard (JSON)](https://porchlamp.org/data/2026-11-10/leaderboard-career_capital.json)
-- [Senior systems leaderboard (JSON)](https://porchlamp.org/data/2026-11-10/leaderboard-senior_systems.json)
-- [AI-assisted leaderboard (JSON)](https://porchlamp.org/data/2026-11-10/leaderboard-ai_assisted.json)
-- [Leverage and friction matrix (JSON)](https://porchlamp.org/data/2026-11-10/matrix.json)
-- [Methodology (JSON)](https://porchlamp.org/data/2026-11-10/methodology.json)
-- [Report (JSON)](https://porchlamp.org/data/2026-11-10/report.json)
+- [Compact repository index (JSON)](https://porchlamp.org/data/2026-12-12/repos-index.json)
+- [Starter issues index (JSON)](https://porchlamp.org/data/2026-12-12/issues.json)
+- [Snapshot provenance and hashes](https://porchlamp.org/data/2026-12-12/snapshot.json)
+- [Balanced leaderboard (JSON)](https://porchlamp.org/data/2026-12-12/leaderboard-balanced.json)
+- [First-timer leaderboard (JSON)](https://porchlamp.org/data/2026-12-12/leaderboard-first_timer.json)
+- [Career capital leaderboard (JSON)](https://porchlamp.org/data/2026-12-12/leaderboard-career_capital.json)
+- [Senior systems leaderboard (JSON)](https://porchlamp.org/data/2026-12-12/leaderboard-senior_systems.json)
+- [AI-assisted leaderboard (JSON)](https://porchlamp.org/data/2026-12-12/leaderboard-ai_assisted.json)
+- [Leverage and friction matrix (JSON)](https://porchlamp.org/data/2026-12-12/matrix.json)
+- [Methodology (JSON)](https://porchlamp.org/data/2026-12-12/methodology.json)
+- [Report (JSON)](https://porchlamp.org/data/2026-12-12/report.json)
 - [Zenodo dataset DOI (CC BY 4.0)](https://doi.org/10.5281/zenodo.24886456)
 - [Hugging Face dataset](https://huggingface.co/datasets/pctablet505/porchlamp-open-source-responsiveness)
 - [Kaggle dataset](https://www.kaggle.com/datasets/pctablet505/open-source-projects-ranked-by-pr-reply-rate)
